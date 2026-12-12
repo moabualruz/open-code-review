@@ -5,7 +5,6 @@ package llm
 
 import (
 	"sort"
-	"strings"
 	"testing"
 )
 
@@ -181,14 +180,12 @@ func TestLookupProvider_OpenAIDetails(t *testing.T) {
 	if p.AuthHeader != "" {
 		t.Errorf("AuthHeader = %q, want empty", p.AuthHeader)
 	}
-	// GPT-5.6 models are intentionally absent here: they require the Responses
-	// API and live under the "openai-responses" preset (issue #559).
-	expectedModels := []string{
-		"gpt-6.3-astra",
-		"gpt-5.5",
-		"gpt-5.4",
-		"gpt-5.4-mini",
-	}
+	assertOpenAITierChoices(t, p)
+}
+
+func assertOpenAITierChoices(t *testing.T, p Provider) {
+	t.Helper()
+	expectedModels := []string{"auto:frontier", "auto:premium", "auto:standard", "auto:economy"}
 	if len(p.Models) != len(expectedModels) {
 		t.Fatalf("Models length = %d, want %d", len(p.Models), len(expectedModels))
 	}
@@ -244,20 +241,7 @@ func TestLookupProvider_OpenAIResponsesDetails(t *testing.T) {
 	if p.AuthHeader != "" {
 		t.Errorf("AuthHeader = %q, want empty (OpenAI-compatible uses Bearer by default)", p.AuthHeader)
 	}
-	expectedModels := []string{
-		"gpt-6.3-astra",
-		"gpt-5.6-sol",
-		"gpt-5.6-terra",
-		"gpt-5.6-luna",
-	}
-	if len(p.Models) != len(expectedModels) {
-		t.Fatalf("Models length = %d, want %d", len(p.Models), len(expectedModels))
-	}
-	for i, model := range expectedModels {
-		if p.Models[i] != model {
-			t.Errorf("Models[%d] = %q, want %q", i, p.Models[i], model)
-		}
-	}
+	assertOpenAITierChoices(t, p)
 }
 
 // TestGPT56ModelsUseResponsesProtocol guards the fix for issue #559: GPT-5.6
@@ -267,24 +251,12 @@ func TestLookupProvider_OpenAIResponsesDetails(t *testing.T) {
 // 400 ("function tools with reasoning_effort are not supported ... in
 // /v1/chat/completions").
 func TestGPT56ModelsUseResponsesProtocol(t *testing.T) {
-	const gpt56Prefix = "gpt-5.6"
-	found := false
-	for _, p := range ListProviders() {
-		if !strings.Contains(p.BaseURL, "api.openai.com") {
-			continue
-		}
-		for _, m := range p.Models {
-			if !strings.HasPrefix(m, gpt56Prefix) {
-				continue
-			}
-			found = true
-			if p.Protocol != ProtocolOpenAIResponses {
-				t.Errorf("provider %q offers %q over %q; GPT-5.6 needs %q", p.Name, m, p.Protocol, ProtocolOpenAIResponses)
-			}
-		}
+	catalog := []string{"gpt-5.6-sol", "gpt-5.6.1-sol"}
+	if _, err := newestOpenAIModel(catalog, "sol", ProtocolOpenAIChatCompletions); err == nil {
+		t.Fatal("GPT-5.6 offered via Chat Completions")
 	}
-	if !found {
-		t.Fatalf("no built-in OpenAI provider offers a %q model; expected the openai-responses preset to serve them", gpt56Prefix)
+	if got, err := newestOpenAIModel(catalog, "sol", ProtocolOpenAIResponses); err != nil || got != catalog[1] {
+		t.Fatalf("Responses selection = %q, %v", got, err)
 	}
 }
 

@@ -25,13 +25,14 @@ func TestChatGPTModelSelectionContract(t *testing.T) {
 	var calls int
 	chatGPTModels = func(context.Context, *chatgptauth.Auth) ([]chatgptauth.Model, error) {
 		calls++
-		return []chatgptauth.Model{{Slug: "server-second"}, {Slug: "server-first"}}, nil
+		return []chatgptauth.Model{{Slug: "server-second"}, {Slug: "gpt-8-astra"}, {Slug: "gpt-8.1-astra"}}, nil
 	}
 	for _, tc := range []struct {
 		name, global, entry, override, want string
 		catalog                             bool
 	}{
 		{name: "default-order", want: "server-second", catalog: true},
+		{name: "tier", entry: "auto:frontier", want: "gpt-8.1-astra", catalog: true},
 		{name: "global-explicit", global: "global-unlisted", want: "global-unlisted"},
 		{name: "provider-explicit", global: "global", entry: "gpt-6-luna", want: "gpt-6-luna"},
 		{name: "override-explicit", global: "global", entry: "entry", override: "user-slug", want: "user-slug"},

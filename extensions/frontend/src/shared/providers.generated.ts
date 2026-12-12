@@ -326,10 +326,10 @@ export const PROVIDER_PRESETS: OcrProviderPreset[] = [
     "baseUrl": "https://api.openai.com/v1",
     "envVar": "OPENAI_API_KEY",
     "models": [
-      "gpt-6.3-astra",
-      "gpt-5.5",
-      "gpt-5.4",
-      "gpt-5.4-mini"
+      "auto:frontier",
+      "auto:premium",
+      "auto:standard",
+      "auto:economy"
     ]
   },
   {
@@ -339,10 +339,10 @@ export const PROVIDER_PRESETS: OcrProviderPreset[] = [
     "baseUrl": "https://api.openai.com/v1",
     "envVar": "OPENAI_RESPONSES_API_KEY",
     "models": [
-      "gpt-6.3-astra",
-      "gpt-5.6-sol",
-      "gpt-5.6-terra",
-      "gpt-5.6-luna"
+      "auto:frontier",
+      "auto:premium",
+      "auto:standard",
+      "auto:economy"
     ]
   },
   {
