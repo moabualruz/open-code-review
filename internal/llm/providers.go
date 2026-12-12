@@ -103,12 +103,7 @@ var registry = []Provider{
 		Protocol:    ProtocolOpenAIChatCompletions,
 		BaseURL:     "https://api.openai.com/v1",
 		EnvVar:      "OPENAI_API_KEY",
-		Models: []string{
-			"gpt-6.3-astra",
-			"gpt-5.5",
-			"gpt-5.4",
-			"gpt-5.4-mini",
-		},
+		Models:      openAITierChoices(),
 	},
 	{
 		Name:        "openai-responses",
@@ -116,12 +111,7 @@ var registry = []Provider{
 		Protocol:    ProtocolOpenAIResponses,
 		BaseURL:     "https://api.openai.com/v1",
 		EnvVar:      "OPENAI_RESPONSES_API_KEY",
-		Models: []string{
-			"gpt-6.3-astra",
-			"gpt-5.6-sol",
-			"gpt-5.6-terra",
-			"gpt-5.6-luna",
-		},
+		Models:      openAITierChoices(),
 	},
 	{
 		Name:        "openrouter",

@@ -62,7 +62,13 @@ func resolveChatGPT(cfg configFile, entry providerEntryConfig, override string, 
 	if override != "" {
 		model = override
 	}
-	if model == "" {
+	family := openAITierFamily(model)
+	if family != "" {
+		if err := validateOpenAITierBody(family, entry.ExtraBody); err != nil {
+			return ResolvedEndpoint{}, false, err
+		}
+	}
+	if model == "" || family != "" {
 		models, err := chatGPTModels(ctx, auth)
 		if err != nil {
 			return ResolvedEndpoint{}, false, err
@@ -70,7 +76,18 @@ func resolveChatGPT(cfg configFile, entry providerEntryConfig, override string, 
 		if len(models) == 0 {
 			return ResolvedEndpoint{}, false, fmt.Errorf("selected ChatGPT account catalog is empty; configure an explicit model or run ocr llm models")
 		}
-		model = models[0].Slug
+		if family == "" {
+			model = models[0].Slug
+		} else {
+			slugs := make([]string, 0, len(models))
+			for _, candidate := range models {
+				slugs = append(slugs, candidate.Slug)
+			}
+			model, err = newestOpenAIModel(slugs, family, ProtocolOpenAIResponses)
+			if err != nil {
+				return ResolvedEndpoint{}, false, err
+			}
+		}
 	}
 	return ResolvedEndpoint{URL: chatgptauth.Resource, Token: auth.AccessToken, Provider: "chatgpt", Source: "provider:chatgpt (Using ChatGPT plan; Manage usage: " + chatgptauth.UsageURL + ")", Protocol: ProtocolOpenAIResponses, Model: model, Timeout: timeout, ExtraBody: entry.ExtraBody, ExtraHeaders: entry.ExtraHeaders, RequiresStreaming: true, RejectsSamplingParams: true, ChatGPTPlan: true, ChatGPTAccount: auth.ClientID}, true, nil
 }

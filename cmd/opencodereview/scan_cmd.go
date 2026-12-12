@@ -68,7 +68,7 @@ var scanCmd = &cobra.Command{
   ocr scan --path internal/agent/agent.go,internal/diff/scan.go
 
   # Select a configured provider and model for this run only
-  ocr scan --provider openai --model gpt-5.4 --format json
+  ocr scan --provider openai --model auto:standard --format json
 
   # Exclude generated files / fixtures
   ocr scan --exclude '**/generated/*,**/testdata/*'
