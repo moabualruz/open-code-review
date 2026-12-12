@@ -184,6 +184,7 @@ func TestLookupProvider_OpenAIDetails(t *testing.T) {
 	// GPT-5.6 models are intentionally absent here: they require the Responses
 	// API and live under the "openai-responses" preset (issue #559).
 	expectedModels := []string{
+		"gpt-6.3-astra",
 		"gpt-5.5",
 		"gpt-5.4",
 		"gpt-5.4-mini",
@@ -244,6 +245,7 @@ func TestLookupProvider_OpenAIResponsesDetails(t *testing.T) {
 		t.Errorf("AuthHeader = %q, want empty (OpenAI-compatible uses Bearer by default)", p.AuthHeader)
 	}
 	expectedModels := []string{
+		"gpt-6.3-astra",
 		"gpt-5.6-sol",
 		"gpt-5.6-terra",
 		"gpt-5.6-luna",
